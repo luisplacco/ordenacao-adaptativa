@@ -11,7 +11,9 @@
 - Stijn de Gouw, Jurriaan Rot, Frank S. de Boer, Richard Bubel, Reiner Hähnle.
   **OpenJDK's java.utils.Collection.sort() Is Broken: The Good, the Bad and the Worst
   Case.** CAV 2015, LNCS 9206, pp. 273–289.
-  [Springer](https://doi.org/10.1007/978-3-319-21690-4_16) ·
+  [Springer](https://doi.org/10.1007/978-3-319-21690-4_16)
+- Stijn de Gouw, Frank de Boer. **Fixing the Sorting Algorithm for Android, Java and
+  Python.** ERCIM News 102, 2015 (resumo do trabalho pelos próprios autores).
   [PDF no CWI](https://ir.cwi.nl/pub/23712/23712A.pdf)
 - Sam Buss, Alexander Knop. **Strategies for Stable Merge Sorting.** SODA 2019.
   [arXiv:1801.04641](https://arxiv.org/abs/1801.04641)

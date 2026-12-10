@@ -15,20 +15,27 @@ mesma entrada e o teste exige:
 3. a mesma ordem final dos objetos (inclusive entre iguais, ou seja, a mesma estabilidade).
 
 São 34 entradas (aleatórias, ordenadas, invertidas, cheias de empates, em blocos,
-`reverse=True`, com `key=`), 69 casos ao todo, e todos batem rodando no Python 3.14.6.
-Para a 3.13, comparei o código-fonte: das funções usadas na ordenação, só o `count_run`
-muda entre `v3.13.0` e `v3.14.0`, e a mudança é a correção de um erro de digitação num
-comentário. O teste roda nas duas versões e é pulado nas outras.
+`reverse=True`, com `key=`), 69 casos ao todo, e todos batem rodando no **Python 3.13.17**,
+no **3.14.6** e no **3.15.3** (10/12/2026).
+
+- **3.15:** comparando as tags, a única mudança na ordenação é o minrun de Pochmann
+  (capítulo 4). Na 3.15 o teste usa `minrun="pochmann"`. E a prova funciona ao contrário
+  também: numa lista aleatória de 5.000 itens, o porte com o minrun **antigo** faz 55.079
+  comparações contra 55.003 do `list.sort` da 3.15; com o minrun novo, 55.003, iguais.
+  Ou seja, o teste confirma na prática que a 3.15 usa a regra nova.
+- **3.13:** além de rodar, comparei o código-fonte: das funções usadas na ordenação, só o
+  `count_run` muda entre `v3.13.0` e `v3.14.0`, e a mudança é a correção de um erro de
+  digitação num comentário.
 
 **O teste não passa por acaso.** Trocando uma única constante do porte
 (`MIN_GALLOP` de 7 para 8), a sequência deixa de bater nas entradas em que o galope
-entra em ação (numa lista em dente de serra: 31 244 comparações no `list.sort` real
-contra 31 243 no porte sabotado).
+entra em ação (numa lista em dente de serra: 31.244 comparações no `list.sort` real
+contra 31.243 no porte sabotado).
 
 ## O que é o galope
 
 No merge comum, cada passo compara o primeiro de A com o primeiro de B e copia o menor.
-Se A tem 1 000 elementos todos menores que o primeiro de B, isso custa 1 000 comparações
+Se A tem 1.000 elementos todos menores que o primeiro de B, isso custa 1.000 comparações
 para descobrir uma coisa só: "A inteiro vem antes".
 
 O galope troca isso por uma **busca exponencial**: compara nas posições 0, 1, 3, 7, 15,
@@ -58,14 +65,14 @@ A memória extra é sempre o menor dos dois lados.
 
 ## Quanto isso economiza
 
-Da tabela 2 de [`resultados.md`](resultados.md), com n = 50 000:
+Da tabela 2 de [`resultados.md`](resultados.md), com n = 50.000:
 
 | Entrada | merge simples (Powersort) | `list.sort` real | economia |
 |---|---:|---:|---:|
-| Quase ordenada (50 trocas) | 335 461 | 55 813 | 83 % |
-| Poucos valores distintos (0..9) | 689 548 | 356 828 | 48 % |
-| Dente de serra | 245 049 | 235 623 | 4 % |
-| Aleatória | 714 083 | 715 817 | **−0,2 %** |
+| Quase ordenada (50 trocas) | 335.461 | 55.813 | 83 % |
+| Poucos valores distintos (0..9) | 689.548 | 356.828 | 48 % |
+| Dente de serra | 245.049 | 235.623 | 4 % |
+| Aleatória | 714.083 | 715.817 | **−0,2 %** |
 
 Na lista aleatória o galope custa um pouco mais: é o preço do seguro, pago para
 ganhar muito nos dados com estrutura. O `listsort.txt` descreve essa troca na seção
@@ -81,5 +88,4 @@ empate (3.13), porque trechos de valores iguais não quebram mais o run.
 - ponteiros viraram índices; `memcpy`/`memmove` viraram atribuição de fatias;
 - `key=` virou o par (chave, item), comparando só a chave (o C usa dois vetores paralelos);
 - as funções `minrun` vêm de `ordenacao/minrun.py`; `list_sort(..., minrun="pochmann")`
-  imita o CPython posterior à 3.14, mas isso ainda não pôde ser conferido contra um
-  interpretador de verdade.
+  imita o CPython 3.15, conferido contra o interpretador de verdade.

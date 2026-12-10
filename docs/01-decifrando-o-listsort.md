@@ -3,7 +3,7 @@
 O `list.sort()` mora em dois arquivos do repositório [python/cpython](https://github.com/python/cpython):
 
 - `Objects/listsort.txt`: o "diário de projeto" escrito pelo Tim Peters desde 2002 (≈ 960 linhas);
-- `Objects/listobject.c`: o código em C (a parte da ordenação tem ≈ 1 500 linhas).
+- `Objects/listobject.c`: o código em C (a parte da ordenação tem ≈ 1.500 linhas).
 
 Lidos no commit `4227218` do `main` (10/12/2026), e nas tags `v2.7.9`, `v2.7.10`,
 `v3.12.0`, `v3.13.0` e `v3.14.0` para comparar versões.

@@ -1,7 +1,8 @@
-"""Porte fiel do `list.sort()` do CPython 3.13/3.14 para Python puro.
+"""Porte fiel do `list.sort()` do CPython 3.13, 3.14 e 3.15 para Python puro.
 
-Lido em `Objects/listobject.c` da tag `v3.14.0` (as funções usadas aqui são iguais
-na 3.13). Cada função tem o nome da original em C. A meta é uma só: fazer
+Derivado de `Objects/listobject.c` do CPython, © Python Software Foundation, PSF License 2.0.
+Lido na tag `v3.14.0`; as funções usadas aqui são iguais na 3.13 e na 3.15, que só troca
+o minrun (use `minrun="pochmann"`). Cada função tem o nome da original em C. A meta é uma só: fazer
 **exatamente as mesmas comparações, na mesma ordem**, que o `list.sort` do
 interpretador. O teste `tests/test_cpython.py` confere isso contando as chamadas a
 `__lt__` dos dois lados.
@@ -408,7 +409,7 @@ def merge_force_collapse(st: _Estado) -> None:
 
 
 def list_sort(lista: list, *, key=None, reverse: bool = False, minrun: str = "classico") -> list:
-    """Ordena `lista` no lugar, como `list.sort`. `minrun="pochmann"` imita o CPython pós-3.14."""
+    """Ordena `lista` no lugar, como `list.sort`. `minrun="pochmann"` imita o CPython 3.15+."""
     if key is None:
         a = lista
         lt = _lt

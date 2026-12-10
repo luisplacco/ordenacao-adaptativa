@@ -22,7 +22,7 @@ Funciona bem quando n / minrun dá uma potência de 2, ou fica logo abaixo. Mas 
 | n | runs com a regra clássica | problema |
 |---|---|---|
 | 315 | `40 40 40 40 40 40 40 35` | o último é menor |
-| 32 769 (2¹⁵ + 1) | 993 runs de 33 | 993 não é potência de 2 |
+| 32.769 (2¹⁵ + 1) | 993 runs de 33 | 993 não é potência de 2 |
 
 ## A regra de Stefan Pochmann (2025, gh-135551)
 
@@ -71,11 +71,13 @@ O `listsort.txt` afirma que, em **todos** os níveis da árvore de merges:
 4. os pares juntados nunca diferem em mais de 1.
 
 O teste `test_promessas_da_regra_nova_ate_20000` confere as quatro para todo n de 1 a
-20 000 (o CPython conferiu até 2 milhões). O teste `test_exemplo_32769_do_listsort`
-confere os 993 runs da regra antiga contra os 1 024 da nova.
+20.000 (o CPython conferiu até 2 milhões). O teste `test_exemplo_32769_do_listsort`
+confere os 993 runs da regra antiga contra os 1.024 da nova.
 
 ## Em que versão está
 
-Conferido nas tags: `minrun_next` **não** existe no `listobject.c` da `v3.14.0`, e existe
-no `main` (commit `2fc68e1`, 27/06/2025). Ou seja, deve sair na próxima versão depois da
-3.14.
+Conferido nas tags: `minrun_next` **não** existe no `listobject.c` da `v3.14.0` e
+**existe na `v3.15.0`** (entrou no `main` no commit `2fc68e1`, 27/06/2025). Comparando as
+duas tags, todas as outras funções da ordenação são idênticas: entre a 3.14 e a 3.15 só
+mudou o minrun. Por isso `ordenacao/cpython.py` cobre as duas, trocando só o gerador de
+minrun (ver capítulo 5).

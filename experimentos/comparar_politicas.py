@@ -16,6 +16,16 @@ from ordenacao.mergesort import ordenar
 from ordenacao.runs import entropia, limite_inferior
 
 RAIZ = Path(__file__).resolve().parent.parent
+def mil(x: int) -> str:
+    """Inteiro com ponto de milhar, como se escreve no Brasil: 714.200."""
+    return f"{x:,}".replace(",", ".")
+
+
+def dec(x: float, casas: int) -> str:
+    """Decimal com vírgula: 1,089."""
+    return f"{x:.{casas}f}".replace(".", ",")
+
+
 POLS = ["timsort_2002", "timsort_2015", "powersort", "powersort_artigo", "peeksort", "pares", "esquerda_para_direita"]
 FUNCS = {**P.POLITICAS, "powersort_artigo": lambda c: P.powersort(c, final="artigo")}
 
@@ -25,8 +35,8 @@ def familias():
     yield "Runs iguais (256 × 64)", [64] * 256
     yield "Tamanhos uniformes 1..1000 (300 runs)", [rnd.randint(1, 1000) for _ in range(300)]
     yield "Exponencial, média 200 (300 runs)", [max(1, int(rnd.expovariate(1 / 200))) for _ in range(300)]
-    yield "Um gigante no fim (299 × 10 + 100 000)", [10] * 299 + [100_000]
-    yield "Um gigante no começo (100 000 + 299 × 10)", [100_000] + [10] * 299
+    yield "Um gigante no fim (299 × 10 + 100.000)", [10] * 299 + [100_000]
+    yield "Um gigante no começo (100.000 + 299 × 10)", [100_000] + [10] * 299
     yield "Decrescente (fibonacci invertido)", _fib_invertido(25)
     yield "Pequenos e grandes alternados", [1000 if i % 2 else 3 for i in range(300)]
 
@@ -49,8 +59,8 @@ def tabela_politicas() -> list[str]:
         celulas = []
         for pol in POLS:
             c = FUNCS[pol](comp).custo
-            celulas.append(f"{c / o:.3f}" if o else "—")
-        linhas.append(f"| {nome} | {n:,} | {H:.2f} | " + " | ".join(celulas) + " |")
+            celulas.append(dec(c / o, 3) if o else "—")
+        linhas.append(f"| {nome} | {mil(n)} | {dec(H, 2)} | " + " | ".join(celulas) + " |")
     return linhas
 
 
@@ -67,7 +77,7 @@ def tabela_comparacoes() -> list[str]:
     }
     cab = ["timsort_2002", "timsort_2015", "powersort", "peeksort"]
     linhas = [
-        "| Entrada (n = 50 000) | runs | " + " | ".join(cab)
+        "| Entrada (n = 50.000) | runs | " + " | ".join(cab)
         + " | `list.sort` real (com galope) | n·log2(n) |",
         "|---|---:|" + "---:|" * (len(cab) + 2),
     ]
@@ -78,11 +88,11 @@ def tabela_comparacoes() -> list[str]:
         for pol in cab:
             saida, est = ordenar(dados, politica=pol)
             assert saida == sorted(dados)
-            valores.append(f"{est.comparacoes:,}")
+            valores.append(mil(est.comparacoes))
             nruns = len(est.runs)
         real = _comparacoes_do_list_sort(dados)
         linhas.append(
-            f"| {nome} | {nruns} | " + " | ".join(valores) + f" | **{real:,}** | {int(n * log2(n)):,} |"
+            f"| {nome} | {nruns} | " + " | ".join(valores) + f" | **{mil(real)}** | {mil(int(n * log2(n)))} |"
         )
     return linhas
 
@@ -152,10 +162,10 @@ def frequencia_do_bug() -> list[str]:
         if a.altura_maxima > b.altura_maxima:
             mais_alta += 1
     return [
-        f"- Sequências sorteadas: {total:,} (5 a 80 runs, todos com pelo menos 32 elementos)",
-        f"- Com o invariante quebrado em algum momento (regra de 2002): **{com_violacao:,}** "
-        f"({100 * com_violacao / total:.1f} %)",
-        f"- Em que a pilha de 2002 ficou mais alta que a de 2015: {mais_alta:,}",
+        f"- Sequências sorteadas: {mil(total)} (5 a 80 runs, todos com pelo menos 32 elementos)",
+        f"- Com o invariante quebrado em algum momento (regra de 2002): **{mil(com_violacao)}** "
+        f"({dec(100 * com_violacao / total, 1)} %)",
+        f"- Em que a pilha de 2002 ficou mais alta que a de 2015: {mil(mais_alta)}",
         "- Busca dirigida por uma entrada que estoure o limite de altura "
         "(`experimentos/busca_pilha_2002.py`): não achou, até 120 runs.",
     ]

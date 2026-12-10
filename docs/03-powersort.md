@@ -52,7 +52,7 @@ divisão binária **um bit por vez**, só com comparações, subtrações e desl
 Como cada run tem pelo menos minrun elementos, esse laço quase não pesa.
 
 Este projeto reimplementa o `powerloop` e o confere contra a definição com frações
-exatas (`potencia_pela_definicao`) em 3 000 casos aleatórios.
+exatas (`potencia_pela_definicao`) em 3.000 casos aleatórios.
 
 ## As garantias, testadas
 

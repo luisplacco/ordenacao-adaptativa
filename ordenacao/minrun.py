@@ -8,8 +8,8 @@ fica equilibrada.
 - ``minrun_classico(n)``: a regra do CPython até a 3.14 (`merge_compute_minrun`):
   pega os 6 bits mais altos de n e soma 1 se algum bit descartado for 1.
   Resultado entre 32 e 64, igual para todos os runs.
-- ``minruns_pochmann(n)``: a regra de Stefan Pochmann (2025), no `main` do CPython
-  (ainda não está na 3.14.0): cada run recebe floor ou ceil de n / 2**e, de modo
+- ``minruns_pochmann(n)``: a regra de Stefan Pochmann (2025), no CPython desde a 3.15
+  (`minrun_next`): cada run recebe floor ou ceil de n / 2**e, de modo
   que o número de runs é potência de 2 e os pares juntados diferem no máximo em 1.
 """
 

@@ -3,7 +3,8 @@
 Cada item é embrulhado num objeto que conta as chamadas a `__lt__`. Os dois lados
 ordenam cópias iguais; conferimos o número de comparações, a sequência exata de
 pares comparados e a ordem final dos objetos (que prova a mesma estabilidade).
-Só roda na 3.13 e na 3.14: as regras de run mudaram na 3.13 e o minrun muda depois da 3.14.
+Roda da 3.13 em diante: as regras de run mudaram na 3.13; a 3.15 trocou o minrun
+(o porte usa então `minrun="pochmann"`).
 """
 
 import random
@@ -14,9 +15,11 @@ import pytest
 from ordenacao.cpython import list_sort
 
 pytestmark = pytest.mark.skipif(
-    not ((3, 13) <= sys.version_info[:2] < (3, 15)),
-    reason="porte feito a partir do CPython 3.13/3.14",
+    not ((3, 13) <= sys.version_info[:2] < (3, 16)),
+    reason="porte conferido contra o CPython 3.13, 3.14 e 3.15",
 )
+
+MINRUN = "pochmann" if sys.version_info[:2] >= (3, 15) else "classico"
 
 
 class Item:
@@ -70,7 +73,7 @@ def test_mesmas_comparacoes_que_o_list_sort(nome, valores, reverse):
     real, log_real = embrulhar(valores)
     nosso, log_nosso = embrulhar(valores)
     real.sort(reverse=reverse)
-    list_sort(nosso, reverse=reverse)
+    list_sort(nosso, reverse=reverse, minrun=MINRUN)
     assert len(log_nosso) == len(log_real)
     assert log_nosso == log_real  # mesmos pares, na mesma ordem
     assert [x.id for x in nosso] == [x.id for x in real]
@@ -83,6 +86,6 @@ def test_com_key_tambem_bate():
     real = list(range(len(valores)))
     nosso = list(range(len(valores)))
     real.sort(key=lambda i: Item(valores[i], i, log_real))
-    list_sort(nosso, key=lambda i: Item(valores[i], i, log_nosso))
+    list_sort(nosso, key=lambda i: Item(valores[i], i, log_nosso), minrun=MINRUN)
     assert log_nosso == log_real
     assert nosso == real

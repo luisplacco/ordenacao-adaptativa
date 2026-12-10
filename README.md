@@ -3,13 +3,13 @@
 Estudo, em português, de um dos algoritmos mais usados do mundo: o `list.sort()` do
 Python. Ele nasceu em 2002 como **Timsort**, teve um bug achado por **prova formal**
 em 2015, foi trocado em 2021 por uma política vinda de um artigo científico
-(**Powersort**, de Munro & Wild) e ganhou em 2025 um jeito novo de escolher o
-tamanho dos blocos (**minrun de Pochmann**).
+(**Powersort**, de Munro & Wild) e ganhou na 3.15 um jeito novo de escolher o
+tamanho dos blocos (**minrun de Pochmann**, de 2025).
 
 Aqui o código do CPython é lido, explicado e reimplementado em Python puro, com testes
 que conferem cada afirmação dos artigos. O porte do `list.sort()` faz **exatamente as
-mesmas comparações, na mesma ordem**, que o `list.sort()` real do Python 3.14 (e as
-funções da 3.13 são idênticas; ver [o capítulo 5](docs/05-galope-e-a-prova.md)).
+mesmas comparações, na mesma ordem**, que o `list.sort()` real do Python 3.13, 3.14 e 3.15
+(ver [o capítulo 5](docs/05-galope-e-a-prova.md)).
 
 ## A pergunta do estudo
 
@@ -66,10 +66,10 @@ Custo de merge dividido pelo custo ótimo (1,000 = perfeito):
 | Fibonacci invertido | 1,073 | 1,073 | **1,000** | 1,910 |
 | Um run gigante no começo | 1,009 | 1,009 | **1,001** | 7,246 |
 
-E o galope, numa lista de 50 000 itens quase ordenada (50 trocas): 335 461 comparações
-com o merge simples, **55 813** no `list.sort` real.
+E o galope, numa lista de 50.000 itens quase ordenada (50 trocas): 335.461 comparações
+com o merge simples, **55.813** no `list.sort` real.
 
-E o bug de 2015 não era raro: **5,4 %** de 10 000 sequências aleatórias de runs deixam a
+E o bug de 2015 não era raro: **5,4 %** de 10.000 sequências aleatórias de runs deixam a
 pilha da regra antiga fora do invariante.
 
 ## Como rodar
@@ -92,15 +92,16 @@ Sem dependências além do `pytest`. Python 3.10 ou mais novo.
 | 2018 | Munro & Wild publicam Peeksort e Powersort; Auger et al. provam o pior caso do Timsort | ESA 2018 |
 | 2021 | CPython troca a política de merge pelo Powersort (bpo-34561), lançado no 3.11 | commit `5cb4c67` |
 | 2024 | runs "decrescentes" passam a aceitar empates; `binarysort` reescrito (3.13) | GH-116554, GH-116939 |
-| 2025 | minrun de Stefan Pochmann (gh-135551), no `main` depois da 3.14.0 | commit `2fc68e1` |
+| 2025 | minrun de Stefan Pochmann (gh-135551), lançado na 3.15 (out/2026) | commit `2fc68e1` |
 
 ## Roteiro
 
 Ver [`CHANGELOG.md`](CHANGELOG.md) e as issues do repositório. Próximos passos:
 reproduzir a construção de pior caso de de Gouw et al. (a busca automática não achou
-estouro); Powersort de k vias (ALENEX 2023); conferir o porte contra o CPython com o
-minrun de 2025 quando ele sair.
+estouro); Powersort de k vias (ALENEX 2023); Adaptive ShiversSort e α-merge.
 
 ## Licença
 
-MIT. Trechos do CPython citados nos documentos pertencem à Python Software Foundation.
+MIT. `ordenacao/cpython.py` e os trechos citados nos documentos derivam de
+`Objects/listobject.c` e `Objects/listsort.txt` do CPython, © Python Software Foundation,
+sob a PSF License 2.0.

@@ -1,10 +1,21 @@
 # Histórico de versões
 
+## 0.4.0 (10/12/2026)
+
+- Porte conferido rodando no **Python 3.13.17** e no **3.15.3** (além do 3.14.6). Na 3.15,
+  com o minrun de Pochmann: mesma sequência
+  de comparações do `list.sort` real; com o minrun antigo, diverge (prova de que a 3.15
+  usa a regra nova). Os textos que tratavam a 3.15 como futura foram corrigidos.
+- Números no padrão brasileiro nos resultados e documentos (16.384; 1,089).
+- Capítulo 2 alinhado ao que os autores de 2015 descrevem (gerador de runs curtos até o
+  Java travar com `ArrayIndexOutOfBoundsException`; correção conferindo 4 runs; KeY).
+- Atribuição à Python Software Foundation no porte e na licença.
+
 ## 0.3.0 (10/12/2026)
 
 - Peeksort (Munro & Wild, Algoritmo 1) no simulador e na ordenação de verdade, com o
   Teorema 2 como teste. Achado: o limite do teorema só vale para n >= 2.
-- Seção 4 dos resultados: 5,4 % de 10 000 sequências aleatórias de runs quebram o
+- Seção 4 dos resultados: 5,4 % de 10.000 sequências aleatórias de runs quebram o
   invariante com a regra de 2002.
 - `experimentos/busca_pilha_2002.py`: busca em feixe por um estouro da pilha;
   resultado negativo até 120 runs, documentado no capítulo 2.
@@ -27,7 +38,7 @@
   (colapso final do CPython e do artigo), duas ingênuas e a ótima (Knuth, O(r²)).
 - `powerloop` do CPython reimplementado e conferido contra a definição com frações.
 - minrun clássico e o de Pochmann (2025), com as quatro promessas do `listsort.txt`
-  conferidas para n de 1 a 20 000.
+  conferidas para n de 1 a 20.000.
 - Ordenação estável em Python puro (sem galope) que conta comparações.
 - Bug de 2015 reproduzido com o exemplo de de Gouw et al.
 - Teorema 6 de Munro & Wild (custo ≤ n·H + 2n) como teste.
