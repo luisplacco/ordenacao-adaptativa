@@ -25,13 +25,13 @@ Cada passo virou uma peça deste projeto:
 
 | CPython | Aqui | Observação |
 |---|---|---|
-| `count_run` | `runs.achar_runs`, `mergesort._achar_runs_com_minrun` | versão "estrita" (até a 3.12) |
-| `binarysort` | `mergesort._insercao_binaria` | estável: insere depois dos iguais |
+| `count_run` | `runs.achar_runs`, `mergesort._achar_runs_com_minrun` (estrita, até a 3.12); `cpython.count_run` (3.13+) | |
+| `binarysort` | `mergesort._insercao_binaria`, `cpython.binarysort` | estável: insere depois dos iguais |
 | `merge_compute_minrun` / `minrun_next` | `minrun.minrun_classico` / `minrun.minruns_pochmann` | |
 | `merge_collapse` (até 3.10) | `politicas.timsort_2002`, `timsort_2015` | as duas versões, lidas das tags |
 | `powerloop` + `found_new_run` (3.11+) | `politicas.powerloop`, `politicas.powersort` | |
 | `merge_force_collapse` | `politicas._colapso_final_cpython` | |
-| `merge_lo`/`merge_hi` + galope | `mergesort._merge` | **sem galope** por enquanto |
+| `merge_lo`/`merge_hi` + galope | `mergesort._merge` (simples) e `cpython.merge_lo`/`merge_hi` (fiel) | ver capítulo 5 |
 
 ## Cinco ideias que o documento explica
 
@@ -62,11 +62,8 @@ garantir que essa pilha nunca estoure, e foi exatamente essa garantia que falhou
 
 ## O que não está aqui (ainda)
 
-- **Galope.** Quando um lado do merge "ganha" 7 vezes seguidas (`MIN_GALLOP`), o CPython
-  passa a procurar com saltos exponenciais (1, 3, 7, 15...) em vez de andar um por um.
-  Em dados com blocos grandes isso economiza muitas comparações. É o próximo passo do
-  roteiro: com galope e as mesmas regras de run e minrun, o número de comparações daqui
-  deve bater exatamente com o do `list.sort` do interpretador.
+- ~~**Galope.**~~ Feito na versão 0.2.0: `ordenacao/cpython.py`, explicado no
+  [capítulo 5](05-galope-e-a-prova.md).
 - **Comparações especializadas por tipo** (bpo-28685, 2018): se todos os itens são `int`
   ou `str`, o CPython pula a maquinaria genérica de comparação. Não muda o número de
   comparações, só o custo de cada uma.

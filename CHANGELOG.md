@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## 0.2.0 (10/12/2026)
+
+- `ordenacao/cpython.py`: porte fiel do `list.sort()` do CPython 3.14 (runs com
+  empates da 3.13, inserção binária, galope com `min_gallop` adaptativo, `merge_lo`,
+  `merge_hi`, `merge_at`, Powersort).
+- `tests/test_cpython.py`: 69 casos em que o porte faz a mesma sequência de
+  comparações e deixa os objetos na mesma ordem que o `list.sort` real (rodado na
+  3.14.6; as funções da 3.13.0 são idênticas, conferido no código-fonte).
+- Resultados: coluna com as comparações do `list.sort` real; o galope economiza 83 %
+  numa lista quase ordenada e custa 0,2 % a mais numa aleatória.
+- Capítulo 5: galope, e como o porte foi conferido.
+
 ## 0.1.0 (10/12/2026)
 
 - Simulador de políticas de merge: Timsort 2002 (com o bug), Timsort 2015, Powersort

@@ -1,6 +1,6 @@
 # Resultados
 
-Gerado por `experimentos/comparar_politicas.py` (versão 0.1.0, Python 3.14). Sementes fixas: rodar de novo dá o mesmo resultado.
+Gerado por `experimentos/comparar_politicas.py` (versão 0.2.0, Python 3.14). Sementes fixas: rodar de novo dá o mesmo resultado.
 
 ## 1. Custo de merge relativo ao ótimo
 
@@ -21,16 +21,18 @@ programação dinâmica em `politicas.otimo`. H é a entropia dos tamanhos dos r
 ## 2. Comparações numa ordenação de verdade
 
 Número de chamadas a `<` feitas por `ordenacao.mergesort.ordenar` (sem galope),
-com minrun clássico. A última coluna é a referência n·log2(n) de um mergesort comum.
+com minrun clássico. A penúltima coluna é o `list.sort` do próprio interpretador (Powersort
+com galope; `ordenacao/cpython.py` reproduz esse número exatamente). A última é a referência
+n·log2(n) de um mergesort comum. Na entrada invertida o run decrescente é invertido inteiro.
 
-| Entrada (n = 50 000) | runs | timsort_2002 | timsort_2015 | powersort | n·log2(n) |
-|---|---:|---:|---:|---:|---:|
-| Aleatória | 1021 | 714,200 | 714,200 | 714,083 | 780,482 |
-| Já ordenada | 1 | 49,999 | 49,999 | 49,999 | 780,482 |
-| Invertida | 1 | 49,999 | 49,999 | 49,999 | 780,482 |
-| Quase ordenada (50 trocas) | 100 | 353,782 | 353,782 | 335,461 | 780,482 |
-| Dente de serra (blocos ordenados de tamanho variado) | 27 | 247,921 | 247,921 | 245,049 | 780,482 |
-| Poucos valores distintos (0..9) | 1021 | 689,709 | 689,709 | 689,548 | 780,482 |
+| Entrada (n = 50 000) | runs | timsort_2002 | timsort_2015 | powersort | `list.sort` real (com galope) | n·log2(n) |
+|---|---:|---:|---:|---:|---:|---:|
+| Aleatória | 1021 | 714,200 | 714,200 | 714,083 | **715,817** | 780,482 |
+| Já ordenada | 1 | 49,999 | 49,999 | 49,999 | **49,999** | 780,482 |
+| Invertida | 1 | 49,999 | 49,999 | 49,999 | **49,999** | 780,482 |
+| Quase ordenada (50 trocas) | 100 | 353,782 | 353,782 | 335,461 | **55,813** | 780,482 |
+| Dente de serra (blocos ordenados de tamanho variado) | 27 | 247,921 | 247,921 | 245,049 | **235,623** | 780,482 |
+| Poucos valores distintos (0..9) | 1021 | 689,709 | 689,709 | 689,548 | **356,828** | 780,482 |
 
 ## 3. O bug de 2015, reproduzido
 

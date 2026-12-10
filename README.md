@@ -7,7 +7,9 @@ em 2015, foi trocado em 2021 por uma política vinda de um artigo científico
 tamanho dos blocos (**minrun de Pochmann**).
 
 Aqui o código do CPython é lido, explicado e reimplementado em Python puro, com testes
-que conferem cada afirmação dos artigos.
+que conferem cada afirmação dos artigos. O porte do `list.sort()` faz **exatamente as
+mesmas comparações, na mesma ordem**, que o `list.sort()` real do Python 3.14 (e as
+funções da 3.13 são idênticas; ver [o capítulo 5](docs/05-galope-e-a-prova.md)).
 
 ## A pergunta do estudo
 
@@ -38,7 +40,8 @@ o Timsort pode chegar a **1,5·n·H** (Auger, Jugé, Nicaud & Pivoteau, 2018).
 | [`ordenacao/runs.py`](ordenacao/runs.py) | acha os runs e calcula H e o limite n·H |
 | [`ordenacao/politicas.py`](ordenacao/politicas.py) | simulador das políticas de merge: Timsort 2002 (com o bug), Timsort 2015 (corrigido), Powersort, duas ingênuas e a **ótima** (programação dinâmica) |
 | [`ordenacao/minrun.py`](ordenacao/minrun.py) | minrun clássico (até a 3.14) e o de Pochmann (2025) |
-| [`ordenacao/mergesort.py`](ordenacao/mergesort.py) | uma ordenação de verdade, estável, que conta comparações |
+| [`ordenacao/mergesort.py`](ordenacao/mergesort.py) | uma ordenação de verdade, estável, que conta comparações (sem galope, para comparar políticas) |
+| [`ordenacao/cpython.py`](ordenacao/cpython.py) | porte fiel do `list.sort()` da 3.14, com galope, conferido comparação por comparação |
 | [`experimentos/comparar_politicas.py`](experimentos/comparar_politicas.py) | gera [`docs/resultados.md`](docs/resultados.md) |
 | [`tests/`](tests) | cada afirmação dos artigos vira um teste |
 
@@ -48,8 +51,9 @@ o Timsort pode chegar a **1,5·n·H** (Auger, Jugé, Nicaud & Pivoteau, 2018).
 2. [O bug de 2015, achado por prova formal](docs/02-o-bug-de-2015.md)
 3. [Powersort: a árvore de merges que cabe num laço](docs/03-powersort.md)
 4. [minrun de 2025: equilíbrio perfeito sem sorte](docs/04-minrun-de-2025.md)
-5. [Resultados dos experimentos](docs/resultados.md)
-6. [Referências](docs/referencias.md)
+5. [Galope, e a prova de que o código foi decifrado](docs/05-galope-e-a-prova.md)
+6. [Resultados dos experimentos](docs/resultados.md)
+7. [Referências](docs/referencias.md)
 
 ## Resultado principal (de `docs/resultados.md`)
 
@@ -60,6 +64,9 @@ Custo de merge dividido pelo custo ótimo (1,000 = perfeito):
 | Tamanhos exponenciais | 1,089 | 1,072 | **1,019** | 1,116 |
 | Fibonacci invertido | 1,073 | 1,073 | **1,000** | 1,910 |
 | Um run gigante no começo | 1,009 | 1,009 | **1,001** | 7,246 |
+
+E o galope, numa lista de 50 000 itens quase ordenada (50 trocas): 335 461 comparações
+com o merge simples, **55 813** no `list.sort` real.
 
 ## Como rodar
 
@@ -86,9 +93,9 @@ Sem dependências além do `pytest`. Python 3.10 ou mais novo.
 ## Roteiro
 
 Ver [`CHANGELOG.md`](CHANGELOG.md) e as issues do repositório. Próximos passos:
-galope (*galloping*) para bater o número de comparações do `list.sort` real;
 gerador de entradas adversárias para o Timsort de 2002 (pilha crescendo além do
-limite); Peeksort e o Powersort de k vias (ALENEX 2023).
+limite); Peeksort e o Powersort de k vias (ALENEX 2023); conferir o porte contra o
+CPython com o minrun de 2025 quando ele sair.
 
 ## Licença
 

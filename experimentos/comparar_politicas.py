@@ -67,8 +67,9 @@ def tabela_comparacoes() -> list[str]:
     }
     cab = ["timsort_2002", "timsort_2015", "powersort"]
     linhas = [
-        "| Entrada (n = 50 000) | runs | " + " | ".join(cab) + " | n·log2(n) |",
-        "|---|---:|" + "---:|" * (len(cab) + 1),
+        "| Entrada (n = 50 000) | runs | " + " | ".join(cab)
+        + " | `list.sort` real (com galope) | n·log2(n) |",
+        "|---|---:|" + "---:|" * (len(cab) + 2),
     ]
     from math import log2
 
@@ -79,8 +80,29 @@ def tabela_comparacoes() -> list[str]:
             assert saida == sorted(dados)
             valores.append(f"{est.comparacoes:,}")
             nruns = len(est.runs)
-        linhas.append(f"| {nome} | {nruns} | " + " | ".join(valores) + f" | {int(n * log2(n)):,} |")
+        real = _comparacoes_do_list_sort(dados)
+        linhas.append(
+            f"| {nome} | {nruns} | " + " | ".join(valores) + f" | **{real:,}** | {int(n * log2(n)):,} |"
+        )
     return linhas
+
+
+class _Contado:
+    __slots__ = ("v",)
+    total = 0
+
+    def __init__(self, v):
+        self.v = v
+
+    def __lt__(self, outro):
+        _Contado.total += 1
+        return self.v < outro.v
+
+
+def _comparacoes_do_list_sort(dados) -> int:
+    _Contado.total = 0
+    sorted(_Contado(x) for x in dados)
+    return _Contado.total
 
 
 def _quase(n, trocas, rnd):
@@ -129,7 +151,9 @@ def main() -> None:
         "## 2. Comparações numa ordenação de verdade",
         "",
         "Número de chamadas a `<` feitas por `ordenacao.mergesort.ordenar` (sem galope),",
-        "com minrun clássico. A última coluna é a referência n·log2(n) de um mergesort comum.",
+        "com minrun clássico. A penúltima coluna é o `list.sort` do próprio interpretador (Powersort",
+        "com galope; `ordenacao/cpython.py` reproduz esse número exatamente). A última é a referência",
+        "n·log2(n) de um mergesort comum. Na entrada invertida o run decrescente é invertido inteiro.",
         "",
         *tabela_comparacoes(),
         "",
