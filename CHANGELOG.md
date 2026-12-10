@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 0.3.0 (10/12/2026)
+
+- Peeksort (Munro & Wild, Algoritmo 1) no simulador e na ordenação de verdade, com o
+  Teorema 2 como teste. Achado: o limite do teorema só vale para n >= 2.
+- Seção 4 dos resultados: 5,4 % de 10 000 sequências aleatórias de runs quebram o
+  invariante com a regra de 2002.
+- `experimentos/busca_pilha_2002.py`: busca em feixe por um estouro da pilha;
+  resultado negativo até 120 runs, documentado no capítulo 2.
+
 ## 0.2.0 (10/12/2026)
 
 - `ordenacao/cpython.py`: porte fiel do `list.sort()` do CPython 3.14 (runs com

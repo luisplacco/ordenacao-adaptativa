@@ -19,7 +19,7 @@ from . import politicas
 from .minrun import minruns_classico, minruns_pochmann
 
 GERADORES_MINRUN = {"classico": minruns_classico, "pochmann": minruns_pochmann}
-POLITICAS_REAIS = ("timsort_2002", "timsort_2015", "powersort", "powersort_artigo")
+POLITICAS_REAIS = ("timsort_2002", "timsort_2015", "powersort", "powersort_artigo", "peeksort")
 
 
 @dataclass

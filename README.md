@@ -38,11 +38,12 @@ o Timsort pode chegar a **1,5·n·H** (Auger, Jugé, Nicaud & Pivoteau, 2018).
 | Arquivo | O que faz |
 |---|---|
 | [`ordenacao/runs.py`](ordenacao/runs.py) | acha os runs e calcula H e o limite n·H |
-| [`ordenacao/politicas.py`](ordenacao/politicas.py) | simulador das políticas de merge: Timsort 2002 (com o bug), Timsort 2015 (corrigido), Powersort, duas ingênuas e a **ótima** (programação dinâmica) |
+| [`ordenacao/politicas.py`](ordenacao/politicas.py) | simulador das políticas de merge: Timsort 2002 (com o bug), Timsort 2015 (corrigido), Powersort, Peeksort, duas ingênuas e a **ótima** (programação dinâmica) |
 | [`ordenacao/minrun.py`](ordenacao/minrun.py) | minrun clássico (até a 3.14) e o de Pochmann (2025) |
 | [`ordenacao/mergesort.py`](ordenacao/mergesort.py) | uma ordenação de verdade, estável, que conta comparações (sem galope, para comparar políticas) |
 | [`ordenacao/cpython.py`](ordenacao/cpython.py) | porte fiel do `list.sort()` da 3.14, com galope, conferido comparação por comparação |
 | [`experimentos/comparar_politicas.py`](experimentos/comparar_politicas.py) | gera [`docs/resultados.md`](docs/resultados.md) |
+| [`experimentos/busca_pilha_2002.py`](experimentos/busca_pilha_2002.py) | procura entradas que estourem a pilha do Timsort 2002 (resultado: não achou) |
 | [`tests/`](tests) | cada afirmação dos artigos vira um teste |
 
 ## Leitura guiada
@@ -67,6 +68,9 @@ Custo de merge dividido pelo custo ótimo (1,000 = perfeito):
 
 E o galope, numa lista de 50 000 itens quase ordenada (50 trocas): 335 461 comparações
 com o merge simples, **55 813** no `list.sort` real.
+
+E o bug de 2015 não era raro: **5,4 %** de 10 000 sequências aleatórias de runs deixam a
+pilha da regra antiga fora do invariante.
 
 ## Como rodar
 
@@ -93,9 +97,9 @@ Sem dependências além do `pytest`. Python 3.10 ou mais novo.
 ## Roteiro
 
 Ver [`CHANGELOG.md`](CHANGELOG.md) e as issues do repositório. Próximos passos:
-gerador de entradas adversárias para o Timsort de 2002 (pilha crescendo além do
-limite); Peeksort e o Powersort de k vias (ALENEX 2023); conferir o porte contra o
-CPython com o minrun de 2025 quando ele sair.
+reproduzir a construção de pior caso de de Gouw et al. (a busca automática não achou
+estouro); Powersort de k vias (ALENEX 2023); conferir o porte contra o CPython com o
+minrun de 2025 quando ele sair.
 
 ## Licença
 

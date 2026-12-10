@@ -14,6 +14,7 @@ Políticas:
   até o 2.7.9), que tem o bug achado por de Gouw et al. em 2015;
 - ``timsort_2015``: a correção do CPython (issue 23515, fevereiro de 2015);
 - ``powersort``: a política do CPython desde a 3.11 (Munro & Wild);
+- ``peeksort``: a versão "de cima para baixo" do mesmo artigo (Algoritmo 1);
 - ``esquerda_para_direita`` e ``pares``: duas ideias ingênuas, para comparação;
 - ``otimo``: a melhor ordem possível, por programação dinâmica (lenta, só para medir).
 """
@@ -221,6 +222,64 @@ def powersort(comprimentos: Sequence[int], final: str = "cpython", ao_juntar=Non
     return res
 
 
+def peeksort(comprimentos: Sequence[int], ao_juntar=None) -> Resultado:
+    """Peeksort (Munro & Wild 2018, Algoritmo 1): recursivo, de cima para baixo.
+
+    Em cada trecho, corta na fronteira entre runs mais próxima do meio, resolve as
+    duas metades e junta. Aqui as fronteiras são conhecidas de antemão (só temos os
+    comprimentos), então e = fim do primeiro run e s = início do último, exatos.
+    Posições começam em 1, como no artigo.
+    """
+    comprimentos = validar_comprimentos(comprimentos)
+    res = Resultado("peeksort", ao_juntar=ao_juntar)
+    inicios, fins, pos = [], [], 1
+    for L in comprimentos:
+        inicios.append(pos)
+        fins.append(pos + L - 1)
+        pos += L
+
+    from bisect import bisect_right
+
+    def run_de(p: int) -> int:
+        return bisect_right(inicios, p) - 1
+
+    def juntar(l: int, meio: int, r: int) -> None:
+        # A[l..meio] com A[meio+1..r]
+        if res.ao_juntar is not None:
+            res.ao_juntar(l - 1, meio - l + 1, r - meio)
+        res.custo += r - l + 1
+        res.merges.append((meio - l + 1, r - meio))
+
+    def rec(l: int, r: int, profundidade: int) -> None:
+        res.altura_maxima = max(res.altura_maxima, profundidade)
+        e = min(fins[run_de(l)], r)
+        s = max(inicios[run_de(r)], l)
+        if e == r or s == l:
+            return
+        m = l + (r - l) // 2
+        if m <= e:
+            rec(e + 1, r, profundidade + 1)
+            juntar(l, e, r)
+        elif m >= s:
+            rec(l, s - 1, profundidade + 1)
+            juntar(l, s - 1, r)
+        else:
+            k = run_de(m)
+            i, j = inicios[k], fins[k]
+            if m - i < j - m:
+                rec(l, i - 1, profundidade + 1)
+                rec(i, r, profundidade + 1)
+                juntar(l, i - 1, r)
+            else:
+                rec(l, j, profundidade + 1)
+                rec(j + 1, r, profundidade + 1)
+                juntar(l, j, r)
+
+    if comprimentos:
+        rec(1, pos - 1, 1)
+    return res
+
+
 # ---------------------------------------------------------------- comparação
 
 
@@ -307,6 +366,7 @@ POLITICAS: dict[str, Callable[[Sequence[int]], Resultado]] = {
     "timsort_2002": timsort_2002,
     "timsort_2015": timsort_2015,
     "powersort": powersort,
+    "peeksort": peeksort,
     "esquerda_para_direita": esquerda_para_direita,
     "pares": pares,
 }

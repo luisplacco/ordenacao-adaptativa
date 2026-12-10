@@ -62,6 +62,24 @@ def test_teorema_6_munro_wild_powersort_custo_ate_nH_mais_2n():
         assert P.powersort(comp, final="artigo").custo <= limite_inferior(comp) + 2 * n + 1e-9
 
 
+def test_teorema_2_munro_wild_peeksort():
+    # Teorema 2: custo <= n*H + 2n - (r + 2).
+    # Achado: com um único run de tamanho 1 o limite dá -1 (e o custo é 0), então o
+    # enunciado só vale de n >= 2 para cima. Aqui o caso n = 1 fica de fora.
+    for comp in sequencias(seed=8):
+        n, r = sum(comp), len(comp)
+        if n < 2:
+            continue
+        assert P.peeksort(comp).custo <= limite_inferior(comp) + 2 * n - (r + 2) + 1e-9
+
+
+def test_peeksort_corta_perto_do_meio():
+    # Dois runs iguais: um merge só, do tamanho da lista.
+    assert P.peeksort([50, 50]).merges == [(50, 50)]
+    # Fronteiras em 10, 50 e 90 (de 100): o 1º corte é o do meio (50).
+    assert P.peeksort([10, 40, 40, 10]).merges[-1] == (50, 50)
+
+
 def test_powerloop_bate_com_a_definicao():
     rnd = random.Random(5)
     for _ in range(3000):

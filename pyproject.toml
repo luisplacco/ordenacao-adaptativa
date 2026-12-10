@@ -1,6 +1,6 @@
 [project]
 name = "ordenacao-adaptativa"
-version = "0.2.0"
+version = "0.3.0"
 description = "Estudo: como o Python ordena listas, do Timsort (2002) ao Powersort (3.11+)"
 readme = "README.md"
 requires-python = ">=3.10"

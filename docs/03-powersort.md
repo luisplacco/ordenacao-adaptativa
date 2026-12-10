@@ -68,6 +68,26 @@ usa n·H + 2n, com o colapso final do artigo (`final="artigo"`), que sempre junt
 do topo. O CPython usa no fim o `merge_force_collapse`, um pouco diferente; os dois
 são comparados em `docs/resultados.md`.
 
+## O irmão: Peeksort
+
+O mesmo artigo traz o **Peeksort** (Algoritmo 1), que chega à mesma ideia de cima para
+baixo: olha o trecho inteiro, corta na fronteira entre runs **mais próxima do meio**,
+resolve cada metade e junta. É o mergesort recursivo de livro, com uma só mudança: o
+corte não é no meio exato, é na fronteira de run mais próxima dele.
+
+O Teorema 2 do artigo garante custo ≤ n·H + 2n − (r + 2), e virou o teste
+`test_teorema_2_munro_wild_peeksort`. **Achado do teste:** com um único run de tamanho 1
+o limite dá −1 (e o custo é 0), então o enunciado só vale de n ≥ 2 em diante. É um caso de
+borda sem importância prática, mas mostra por que vale transformar teorema em teste.
+
+Por que o CPython ficou com o Powersort? Uma razão provável: o Peeksort decide de cima
+para baixo, recursivamente, enquanto o Powersort decide run a run, da esquerda para a
+direita, que é como o Timsort já funcionava. Assim a troca no CPython mexeu só na função
+que decide os merges (`merge_collapse` deu lugar a `found_new_run` + `powerloop`).
+
+Nos experimentos os dois ficam colados (tabela 1 de [`resultados.md`](resultados.md));
+o Peeksort às vezes um pouco melhor, porque olha o trecho inteiro.
+
 ## Uma curiosidade do listsort.txt
 
 Segundo o Tim Peters, de todas as alternativas que ele viu na literatura, o Powersort é

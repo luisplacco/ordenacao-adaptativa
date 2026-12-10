@@ -16,7 +16,7 @@ from ordenacao.mergesort import ordenar
 from ordenacao.runs import entropia, limite_inferior
 
 RAIZ = Path(__file__).resolve().parent.parent
-POLS = ["timsort_2002", "timsort_2015", "powersort", "powersort_artigo", "pares", "esquerda_para_direita"]
+POLS = ["timsort_2002", "timsort_2015", "powersort", "powersort_artigo", "peeksort", "pares", "esquerda_para_direita"]
 FUNCS = {**P.POLITICAS, "powersort_artigo": lambda c: P.powersort(c, final="artigo")}
 
 
@@ -65,7 +65,7 @@ def tabela_comparacoes() -> list[str]:
         "Dente de serra (blocos ordenados de tamanho variado)": _serra(n, rnd),
         "Poucos valores distintos (0..9)": [rnd.randint(0, 9) for _ in range(n)],
     }
-    cab = ["timsort_2002", "timsort_2015", "powersort"]
+    cab = ["timsort_2002", "timsort_2015", "powersort", "peeksort"]
     linhas = [
         "| Entrada (n = 50 000) | runs | " + " | ".join(cab)
         + " | `list.sort` real (com galope) | n·log2(n) |",
@@ -133,6 +133,34 @@ def bug_2015() -> list[str]:
     ]
 
 
+def frequencia_do_bug() -> list[str]:
+    """Quantas sequências aleatórias de runs deixam a pilha de 2002 fora do invariante?"""
+    rnd = random.Random(2015)
+    total, com_violacao, mais_alta = 10_000, 0, 0
+    for _ in range(total):
+        r = rnd.randint(5, 80)
+        estilo = rnd.choice(["minrun", "exponencial", "misto"])
+        if estilo == "minrun":
+            comp = [rnd.randint(32, 64) for _ in range(r)]
+        elif estilo == "exponencial":
+            comp = [32 + int(rnd.expovariate(1 / 300)) for _ in range(r)]
+        else:
+            comp = [rnd.choice([32, 33, 64, 100, 1000, 5000]) for _ in range(r)]
+        a, b = P.timsort_2002(comp), P.timsort_2015(comp)
+        if a.violacoes:
+            com_violacao += 1
+        if a.altura_maxima > b.altura_maxima:
+            mais_alta += 1
+    return [
+        f"- Sequências sorteadas: {total:,} (5 a 80 runs, todos com pelo menos 32 elementos)",
+        f"- Com o invariante quebrado em algum momento (regra de 2002): **{com_violacao:,}** "
+        f"({100 * com_violacao / total:.1f} %)",
+        f"- Em que a pilha de 2002 ficou mais alta que a de 2015: {mais_alta:,}",
+        "- Busca dirigida por uma entrada que estoure o limite de altura "
+        "(`experimentos/busca_pilha_2002.py`): não achou, até 120 runs.",
+    ]
+
+
 def main() -> None:
     corpo = [
         "# Resultados",
@@ -160,6 +188,10 @@ def main() -> None:
         "## 3. O bug de 2015, reproduzido",
         "",
         *bug_2015(),
+        "",
+        "## 4. Com que frequência o bug aparece",
+        "",
+        *frequencia_do_bug(),
         "",
     ]
     destino = RAIZ / "docs" / "resultados.md"
