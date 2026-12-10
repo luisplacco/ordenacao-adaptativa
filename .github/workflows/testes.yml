@@ -1,0 +1,25 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - run: pip install pytest
+      - run: python -m pytest -q
+      - name: experimento roda e o resultado publicado está em dia
+        if: matrix.python == '3.14'
+        run: |
+          python -m experimentos.comparar_politicas
+          git diff --exit-code -- docs/resultados.md

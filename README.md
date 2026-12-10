@@ -1,0 +1,95 @@
+# Ordenação adaptativa: como o Python ordena listas
+
+Estudo, em português, de um dos algoritmos mais usados do mundo: o `list.sort()` do
+Python. Ele nasceu em 2002 como **Timsort**, teve um bug achado por **prova formal**
+em 2015, foi trocado em 2021 por uma política vinda de um artigo científico
+(**Powersort**, de Munro & Wild) e ganhou em 2025 um jeito novo de escolher o
+tamanho dos blocos (**minrun de Pochmann**).
+
+Aqui o código do CPython é lido, explicado e reimplementado em Python puro, com testes
+que conferem cada afirmação dos artigos.
+
+## A pergunta do estudo
+
+Todo mundo aprende que ordenar custa **O(n log n)**. Mas o `sort` do Python ordena uma
+lista já ordenada em **n − 1 comparações**, e uma lista "quase ordenada" bem abaixo de
+n log n. Qual é a conta certa?
+
+A resposta dos artigos é **O(n + n·H)**, em que **H** é a *entropia* dos tamanhos dos
+trechos que já vêm em ordem (os *runs*):
+
+```
+H = Σ (Lᵢ / n) · log₂(n / Lᵢ)
+```
+
+- lista já ordenada: 1 run, H = 0 → custo O(n);
+- lista aleatória: n/minrun runs quase iguais (minrun entre 32 e 64), H ≈ log₂(n/minrun) → custo O(n log n), o clássico;
+- no meio disso, tudo o que aparece no mundo real (dados acrescentados no fim de uma
+  lista já ordenada, blocos ordenados colados etc.).
+
+Nenhuma ordenação por merge de runs vizinhos custa menos que **n·H** (desigualdade de
+Kraft). O Powersort garante no máximo **n·H + 2n** (Teorema 6 de Munro & Wild, 2018);
+o Timsort pode chegar a **1,5·n·H** (Auger, Jugé, Nicaud & Pivoteau, 2018).
+
+## O que tem aqui
+
+| Arquivo | O que faz |
+|---|---|
+| [`ordenacao/runs.py`](ordenacao/runs.py) | acha os runs e calcula H e o limite n·H |
+| [`ordenacao/politicas.py`](ordenacao/politicas.py) | simulador das políticas de merge: Timsort 2002 (com o bug), Timsort 2015 (corrigido), Powersort, duas ingênuas e a **ótima** (programação dinâmica) |
+| [`ordenacao/minrun.py`](ordenacao/minrun.py) | minrun clássico (até a 3.14) e o de Pochmann (2025) |
+| [`ordenacao/mergesort.py`](ordenacao/mergesort.py) | uma ordenação de verdade, estável, que conta comparações |
+| [`experimentos/comparar_politicas.py`](experimentos/comparar_politicas.py) | gera [`docs/resultados.md`](docs/resultados.md) |
+| [`tests/`](tests) | cada afirmação dos artigos vira um teste |
+
+## Leitura guiada
+
+1. [Decifrando o `listsort.txt` do CPython](docs/01-decifrando-o-listsort.md)
+2. [O bug de 2015, achado por prova formal](docs/02-o-bug-de-2015.md)
+3. [Powersort: a árvore de merges que cabe num laço](docs/03-powersort.md)
+4. [minrun de 2025: equilíbrio perfeito sem sorte](docs/04-minrun-de-2025.md)
+5. [Resultados dos experimentos](docs/resultados.md)
+6. [Referências](docs/referencias.md)
+
+## Resultado principal (de `docs/resultados.md`)
+
+Custo de merge dividido pelo custo ótimo (1,000 = perfeito):
+
+| Entrada | Timsort 2002 | Timsort 2015 | Powersort | merge "em pares" |
+|---|---:|---:|---:|---:|
+| Tamanhos exponenciais | 1,089 | 1,072 | **1,019** | 1,116 |
+| Fibonacci invertido | 1,073 | 1,073 | **1,000** | 1,910 |
+| Um run gigante no começo | 1,009 | 1,009 | **1,001** | 7,246 |
+
+## Como rodar
+
+```bash
+python -m venv .venv
+.venv/bin/pip install pytest          # no Windows: .venv\Scripts\pip install pytest
+.venv/bin/python -m pytest            # testes
+.venv/bin/python -m experimentos.comparar_politicas   # refaz docs/resultados.md
+```
+
+Sem dependências além do `pytest`. Python 3.10 ou mais novo.
+
+## Linha do tempo
+
+| Ano | O quê | Fonte |
+|---|---|---|
+| 2002 | Tim Peters cria o Timsort para o Python 2.3 | `Objects/listsort.txt` |
+| 2015 | de Gouw et al. tentam provar o Timsort correto com a ferramenta KeY e acham o invariante quebrado; CPython corrige (issue 23515) | CAV 2015 |
+| 2018 | Munro & Wild publicam Peeksort e Powersort; Auger et al. provam o pior caso do Timsort | ESA 2018 |
+| 2021 | CPython troca a política de merge pelo Powersort (bpo-34561), lançado no 3.11 | commit `5cb4c67` |
+| 2024 | runs "decrescentes" passam a aceitar empates; `binarysort` reescrito (3.13) | GH-116554, GH-116939 |
+| 2025 | minrun de Stefan Pochmann (gh-135551), no `main` depois da 3.14.0 | commit `2fc68e1` |
+
+## Roteiro
+
+Ver [`CHANGELOG.md`](CHANGELOG.md) e as issues do repositório. Próximos passos:
+galope (*galloping*) para bater o número de comparações do `list.sort` real;
+gerador de entradas adversárias para o Timsort de 2002 (pilha crescendo além do
+limite); Peeksort e o Powersort de k vias (ALENEX 2023).
+
+## Licença
+
+MIT. Trechos do CPython citados nos documentos pertencem à Python Software Foundation.
