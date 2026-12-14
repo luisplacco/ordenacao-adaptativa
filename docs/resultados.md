@@ -1,6 +1,6 @@
 # Resultados
 
-Gerado por `experimentos/comparar_politicas.py` (versão 0.5.0, Python 3.14). Sementes fixas: rodar de novo dá o mesmo resultado.
+Gerado por `experimentos/comparar_politicas.py` (versão 0.6.0, Python 3.14). Sementes fixas: rodar de novo dá o mesmo resultado.
 
 ## 1. Custo de merge relativo ao ótimo
 
@@ -65,3 +65,16 @@ nos merges. Comparações, cópias físicas e tempo dependem da implementação.
 | Um gigante no começo (100.000 + 299 × 10) | 127.940 | 120.060 | 117.940 | 114.950 | 92,2 % |
 | Decrescente (fibonacci invertido) | 831.996 | 549.857 | 574.604 | 375.825 | 69,1 % |
 | Pequenos e grandes alternados | 1.247.732 | 809.421 | 645.932 | 451.350 | 51,8 % |
+
+## 6. Altura da pilha após os colapsos locais
+
+Quatro etapas da construção de de Gouw et al., com trechos de pelo menos 32 elementos.
+A medição ocorre depois de processar o último trecho e antes de juntar a pilha inteira.
+O limite é a altura máxima compatível com o invariante para esse total de elementos.
+
+| Trechos | Elementos | Limite pelo invariante | Regra de 2002 | Regra de 2015 |
+|---:|---:|---:|---:|---:|
+| 2 | 68 | 2 | 2 | 2 |
+| 5 | 243 | 4 | 4 | 4 |
+| 9 | 634 | 5 | 6 | 2 |
+| 15 | 1458 | 7 | 8 | 5 |

@@ -36,13 +36,18 @@ def altura_permitida(n: int) -> float:
     return h + (n - S[h]) / (S[h + 1] - S[h])
 
 
-def pilha_2002(seq) -> list[int]:
+def pilha_apos_colapsos(seq, colapso) -> list[int]:
+    """Estado após o último colapso local, antes de juntar a pilha inteira."""
     pilha, res, ini = [], P.Resultado("busca"), 0
     for L in seq:
         pilha.append(P.Run(ini, L))
         ini += L
-        P._colapso_2002(pilha, res)
+        colapso(pilha, res)
     return [r.tamanho for r in pilha]
+
+
+def pilha_2002(seq) -> list[int]:
+    return pilha_apos_colapsos(seq, P._colapso_2002)
 
 
 def buscar(passos: int = 120, feixe: int = 500):

@@ -10,6 +10,7 @@ import sys
 import random
 from pathlib import Path
 
+from experimentos.altura_pilha import tabela_alturas
 from ordenacao import __version__
 from ordenacao import politicas as P
 from ordenacao.mergesort import ordenar
@@ -227,6 +228,14 @@ def main() -> None:
         "nos merges. Comparações, cópias físicas e tempo dependem da implementação.",
         "",
         *tabela_varias_vias(),
+        "",
+        "## 6. Altura da pilha após os colapsos locais",
+        "",
+        "Quatro etapas da construção de de Gouw et al., com trechos de pelo menos 32 elementos.",
+        "A medição ocorre depois de processar o último trecho e antes de juntar a pilha inteira.",
+        "O limite é a altura máxima compatível com o invariante para esse total de elementos.",
+        "",
+        *tabela_alturas(),
         "",
     ]
     destino = RAIZ / "docs" / "resultados.md"

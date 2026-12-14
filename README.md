@@ -43,7 +43,7 @@ o Timsort pode chegar a **1,5·n·H** (Auger, Jugé, Nicaud & Pivoteau, 2018).
 | [`ordenacao/mergesort.py`](ordenacao/mergesort.py) | uma ordenação de verdade, estável, que conta comparações (sem galope, para comparar políticas) |
 | [`ordenacao/cpython.py`](ordenacao/cpython.py) | porte fiel do `list.sort()` da 3.14, com galope, conferido comparação por comparação |
 | [`experimentos/comparar_politicas.py`](experimentos/comparar_politicas.py) | gera [`docs/resultados.md`](docs/resultados.md) |
-| [`experimentos/busca_pilha_2002.py`](experimentos/busca_pilha_2002.py) | procura entradas que estourem a pilha do Timsort 2002 (resultado: não achou) |
+| [`experimentos/altura_pilha.py`](experimentos/altura_pilha.py) | compara quatro etapas da construção de de Gouw com o limite matemático e a correção de 2015 |
 | [`tests/`](tests) | cada afirmação dos artigos vira um teste |
 
 ## Leitura guiada
@@ -98,10 +98,10 @@ Sem dependências além do `pytest`. Python 3.10 ou mais novo.
 
 ## Roteiro
 
-A v0.5.0 cobre o Powersort de várias vias, Adaptive ShiversSort e α-merge.
-O [histórico](CHANGELOG.md) reúne os resultados de cada versão. A
-[discussão sobre a altura da pilha do Timsort](https://github.com/luisplacco/ordenacao-adaptativa/issues/1)
-permanece aberta.
+A v0.6.0 conclui o roteiro inicial. Com nove trechos e 634 elementos, a regra
+antiga deixa seis blocos na pilha onde o invariante permitiria no máximo cinco.
+A regra corrigida deixa dois. O [capítulo 2](docs/02-o-bug-de-2015.md) explica
+como medir a altura da pilha. [Histórico de versões](CHANGELOG.md)
 
 ## Licença
 

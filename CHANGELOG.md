@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.6.0 (14/12/2026)
+
+- Quatro etapas da construção de de Gouw et al. no simulador de comprimentos,
+  com o mesmo mínimo de 32 usado na busca em feixe. A seção 6 dos resultados
+  compara a altura após os colapsos locais com o limite pelo invariante.
+- Teste de regressão para distinguir o pico ao empilhar da altura após o colapso.
+  O capítulo 2 demonstra a diferença num caso de nove trechos.
+
 ## 0.5.0 (14/12/2026)
 
 - Multiway Powersort simulado para qualquer k inteiro a partir de 2. A ordem de merges
