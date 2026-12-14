@@ -14,7 +14,9 @@ Políticas:
   até o 2.7.9), que tem o bug achado por de Gouw et al. em 2015;
 - ``timsort_2015``: a correção do CPython (issue 23515, fevereiro de 2015);
 - ``powersort``: a política do CPython desde a 3.11 (Munro & Wild);
-- ``peeksort``: a versão "de cima para baixo" do mesmo artigo (Algoritmo 1);
+- ``powersort_k``: a política de várias vias de Cawley Gelling et al. (2023);
+- ``peeksort``: a versão binária "de cima para baixo" de Munro & Wild;
+- ``adaptive_shiverssort`` e ``alpha_merge``: políticas binárias da literatura;
 - ``esquerda_para_direita`` e ``pares``: duas ideias ingênuas, para comparação;
 - ``otimo``: a melhor ordem possível, por programação dinâmica (lenta, só para medir).
 """
@@ -48,7 +50,7 @@ class Violacao:
 class Resultado:
     politica: str
     custo: int = 0
-    merges: list[tuple[int, int]] = field(default_factory=list)
+    merges: list[tuple[int, ...]] = field(default_factory=list)
     altura_maxima: int = 0
     violacoes: list[Violacao] = field(default_factory=list)
     # Opcional: chamado a cada merge com (inicio, tamanho_a, tamanho_b). É por aqui
@@ -222,6 +224,56 @@ def powersort(comprimentos: Sequence[int], final: str = "cpython", ao_juntar=Non
     return res
 
 
+def _potencia_k(inicio: int, esquerda: int, direita: int, n: int, k: int) -> int:
+    """Posição do primeiro dígito diferente dos centros normalizados em base k."""
+    denominador = 2 * n
+    a = 2 * inicio + esquerda
+    b = a + esquerda + direita
+    potencia = 1
+    while True:
+        digito_a, a = divmod(a * k, denominador)
+        digito_b, b = divmod(b * k, denominador)
+        if digito_a != digito_b:
+            return potencia
+        potencia += 1
+
+
+def _juntar_grupo(pilha: list[Run], res: Resultado) -> None:
+    """Junta o run corrente com o grupo à esquerda separado pela mesma potência."""
+    potencia = pilha[-2].potencia
+    primeiro = len(pilha) - 2
+    while primeiro > 0 and pilha[primeiro - 1].potencia == potencia:
+        primeiro -= 1
+    comprimentos = tuple(run.tamanho for run in pilha[primeiro:])
+    tamanho = sum(comprimentos)
+    res.merges.append(comprimentos)
+    res.custo += tamanho
+    pilha[primeiro:] = [Run(pilha[primeiro].inicio, tamanho)]
+
+
+def powersort_k(comprimentos: Sequence[int], k: int) -> Resultado:
+    """Simula a árvore do Multiway Powersort com até k runs por merge."""
+    if not isinstance(k, int) or k < 2:
+        raise ValueError("k precisa ser um inteiro maior ou igual a 2")
+    comprimentos = validar_comprimentos(comprimentos)
+    n = sum(comprimentos)
+    res = Resultado(f"powersort_{k}_vias")
+    pilha: list[Run] = []
+    inicio = 0
+    for tamanho in comprimentos:
+        if pilha:
+            corrente = pilha[-1]
+            potencia = _potencia_k(corrente.inicio, corrente.tamanho, tamanho, n, k)
+            while len(pilha) > 1 and pilha[-2].potencia > potencia:
+                _juntar_grupo(pilha, res)
+            pilha[-1].potencia = potencia
+        _empilhar(pilha, Run(inicio, tamanho), res)
+        inicio += tamanho
+    while len(pilha) > 1:
+        _juntar_grupo(pilha, res)
+    return res
+
+
 def peeksort(comprimentos: Sequence[int], ao_juntar=None) -> Resultado:
     """Peeksort (Munro & Wild 2018, Algoritmo 1): recursivo, de cima para baixo.
 
@@ -277,6 +329,50 @@ def peeksort(comprimentos: Sequence[int], ao_juntar=None) -> Resultado:
 
     if comprimentos:
         rec(1, pos - 1, 1)
+    return res
+
+
+# ---------------------------------------------------------------- outras políticas binárias
+
+
+def adaptive_shiverssort(comprimentos: Sequence[int], ao_juntar=None) -> Resultado:
+    """Adaptive ShiversSort (Jugé, Algoritmo 1 com c = 1)."""
+    res = Resultado("adaptive_shiverssort", ao_juntar=ao_juntar)
+    pilha: list[Run] = []
+    inicio = 0
+    for tamanho in validar_comprimentos(comprimentos):
+        _empilhar(pilha, Run(inicio, tamanho), res)
+        inicio += tamanho
+        while len(pilha) >= 3:
+            x, y, z = pilha[-3:]
+            # bit_length() - 1 é a parte inteira de log₂ para inteiros positivos.
+            if x.tamanho.bit_length() > max(y.tamanho, z.tamanho).bit_length():
+                break
+            _juntar(pilha, len(pilha) - 3, res)
+    while len(pilha) > 1:
+        _juntar(pilha, len(pilha) - 2, res)
+    return res
+
+
+def alpha_merge(comprimentos: Sequence[int], ao_juntar=None) -> Resultado:
+    """α-merge (Buss & Knop, Algoritmo 6), com a razão exata α = 7/4."""
+    res = Resultado("alpha_merge", ao_juntar=ao_juntar)
+    pilha: list[Run] = []
+    inicio = 0
+    for tamanho in validar_comprimentos(comprimentos):
+        _empilhar(pilha, Run(inicio, tamanho), res)
+        inicio += tamanho
+        while len(pilha) >= 2:
+            y, z = pilha[-2].tamanho, pilha[-1].tamanho
+            x = pilha[-3].tamanho if len(pilha) >= 3 else None
+            if 4 * y >= 7 * z and (x is None or 4 * x >= 7 * y):
+                break
+            indice = len(pilha) - 2
+            if x is not None and x < z:
+                indice -= 1
+            _juntar(pilha, indice, res)
+    while len(pilha) > 1:
+        _juntar(pilha, len(pilha) - 2, res)
     return res
 
 
@@ -367,6 +463,8 @@ POLITICAS: dict[str, Callable[[Sequence[int]], Resultado]] = {
     "timsort_2015": timsort_2015,
     "powersort": powersort,
     "peeksort": peeksort,
+    "adaptive_shiverssort": adaptive_shiverssort,
+    "alpha_merge": alpha_merge,
     "esquerda_para_direita": esquerda_para_direita,
     "pares": pares,
 }

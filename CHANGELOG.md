@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 0.5.0 (14/12/2026)
+
+- Multiway Powersort simulado para qualquer k inteiro a partir de 2. A ordem de merges
+  foi conferida contra a árvore recursiva do artigo. A tabela compara 2, 3, 4 e 8 vias
+  nas mesmas sete famílias de runs.
+- Adaptive ShiversSort e α-merge com α = 7/4 incluídos no simulador e na ordenação
+  estável em Python. A comparação usa o ótimo binário para o custo e conta chamadas a
+  `<` ao ordenar dados.
+- Capítulos 6 e 7 com as regras das três políticas, as referências e os limites do experimento.
+
 ## 0.4.0 (10/12/2026)
 
 - Porte conferido rodando no **Python 3.13.17** e no **3.15.3** (além do 3.14.6). Na 3.15,

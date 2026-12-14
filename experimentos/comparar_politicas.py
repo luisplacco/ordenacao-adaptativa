@@ -26,7 +26,10 @@ def dec(x: float, casas: int) -> str:
     return f"{x:.{casas}f}".replace(".", ",")
 
 
-POLS = ["timsort_2002", "timsort_2015", "powersort", "powersort_artigo", "peeksort", "pares", "esquerda_para_direita"]
+POLS = [
+    "timsort_2002", "timsort_2015", "powersort", "powersort_artigo", "peeksort",
+    "adaptive_shiverssort", "alpha_merge", "pares", "esquerda_para_direita",
+]
 FUNCS = {**P.POLITICAS, "powersort_artigo": lambda c: P.powersort(c, final="artigo")}
 
 
@@ -75,7 +78,7 @@ def tabela_comparacoes() -> list[str]:
         "Dente de serra (blocos ordenados de tamanho variado)": _serra(n, rnd),
         "Poucos valores distintos (0..9)": [rnd.randint(0, 9) for _ in range(n)],
     }
-    cab = ["timsort_2002", "timsort_2015", "powersort", "peeksort"]
+    cab = ["timsort_2002", "timsort_2015", "powersort", "peeksort", "adaptive_shiverssort", "alpha_merge"]
     linhas = [
         "| Entrada (n = 50.000) | runs | " + " | ".join(cab)
         + " | `list.sort` real (com galope) | n·log2(n) |",
@@ -171,6 +174,19 @@ def frequencia_do_bug() -> list[str]:
     ]
 
 
+def tabela_varias_vias() -> list[str]:
+    linhas = [
+        "| Entrada | 2 vias | 3 vias | 4 vias | 8 vias | custo de 4 / custo de 2 |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for nome, comp in familias():
+        custos = [P.powersort_k(comp, k).custo for k in (2, 3, 4, 8)]
+        celulas = [mil(custo) for custo in custos]
+        celulas.append(f"{dec(100 * custos[2] / custos[0], 1)} %")
+        linhas.append(f"| {nome} | " + " | ".join(celulas) + " |")
+    return linhas
+
+
 def main() -> None:
     corpo = [
         "# Resultados",
@@ -202,6 +218,15 @@ def main() -> None:
         "## 4. Com que frequência o bug aparece",
         "",
         *frequencia_do_bug(),
+        "",
+        "## 5. Custo do Powersort de várias vias",
+        "",
+        "Cada célula soma os comprimentos dos runs produzidos por todos os merges.",
+        "As quatro colunas usam a mesma lista de comprimentos. A coluna de 2 vias",
+        "segue a árvore do artigo. Os números medem o volume de elementos processados",
+        "nos merges. Comparações, cópias físicas e tempo dependem da implementação.",
+        "",
+        *tabela_varias_vias(),
         "",
     ]
     destino = RAIZ / "docs" / "resultados.md"

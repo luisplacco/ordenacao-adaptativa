@@ -38,7 +38,7 @@ o Timsort pode chegar a **1,5·n·H** (Auger, Jugé, Nicaud & Pivoteau, 2018).
 | Arquivo | O que faz |
 |---|---|
 | [`ordenacao/runs.py`](ordenacao/runs.py) | acha os runs e calcula H e o limite n·H |
-| [`ordenacao/politicas.py`](ordenacao/politicas.py) | simulador das políticas de merge: Timsort 2002 (com o bug), Timsort 2015 (corrigido), Powersort, Peeksort, duas ingênuas e a **ótima** (programação dinâmica) |
+| [`ordenacao/politicas.py`](ordenacao/politicas.py) | simula Timsort, Powersort binário e de várias vias, Peeksort, Adaptive ShiversSort, α-merge e outras políticas. Calcula também o ótimo binário por programação dinâmica |
 | [`ordenacao/minrun.py`](ordenacao/minrun.py) | minrun clássico (até a 3.14) e o de Pochmann (2025) |
 | [`ordenacao/mergesort.py`](ordenacao/mergesort.py) | uma ordenação de verdade, estável, que conta comparações (sem galope, para comparar políticas) |
 | [`ordenacao/cpython.py`](ordenacao/cpython.py) | porte fiel do `list.sort()` da 3.14, com galope, conferido comparação por comparação |
@@ -53,8 +53,10 @@ o Timsort pode chegar a **1,5·n·H** (Auger, Jugé, Nicaud & Pivoteau, 2018).
 3. [Powersort: a árvore de merges que cabe num laço](docs/03-powersort.md)
 4. [minrun de 2025: equilíbrio perfeito sem sorte](docs/04-minrun-de-2025.md)
 5. [Galope, e a prova de que o código foi decifrado](docs/05-galope-e-a-prova.md)
-6. [Resultados dos experimentos](docs/resultados.md)
-7. [Referências](docs/referencias.md)
+6. [Por que juntar vários runs de uma vez?](docs/06-por-que-juntar-varios-runs.md)
+7. [Adaptive ShiversSort e α-merge](docs/07-shiverssort-e-alpha-merge.md)
+8. [Resultados dos experimentos](docs/resultados.md)
+9. [Referências](docs/referencias.md)
 
 ## Resultado principal (de `docs/resultados.md`)
 
@@ -96,9 +98,10 @@ Sem dependências além do `pytest`. Python 3.10 ou mais novo.
 
 ## Roteiro
 
-Ver [`CHANGELOG.md`](CHANGELOG.md) e as issues do repositório. Próximos passos:
-reproduzir a construção de pior caso de de Gouw et al. (a busca automática não achou
-estouro); Powersort de k vias (ALENEX 2023); Adaptive ShiversSort e α-merge.
+A v0.5.0 cobre o Powersort de várias vias, Adaptive ShiversSort e α-merge.
+O [histórico](CHANGELOG.md) reúne os resultados de cada versão. A
+[discussão sobre a altura da pilha do Timsort](https://github.com/luisplacco/ordenacao-adaptativa/issues/1)
+permanece aberta.
 
 ## Licença
 

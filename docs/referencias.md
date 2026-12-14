@@ -17,6 +17,8 @@
   [PDF no CWI](https://ir.cwi.nl/pub/23712/23712A.pdf)
 - Sam Buss, Alexander Knop. **Strategies for Stable Merge Sorting.** SODA 2019.
   [arXiv:1801.04641](https://arxiv.org/abs/1801.04641)
+- Vincent Jugé. **Adaptive Shivers Sort: An Alternative Sorting Algorithm.** SODA 2020.
+  [arXiv:1809.08411](https://arxiv.org/abs/1809.08411)
 - William Cawley Gelling, Markus E. Nebel, Benjamin Smith, Sebastian Wild.
   **Multiway Powersort.** ALENEX 2023. [arXiv:2209.06909](https://arxiv.org/abs/2209.06909)
 - Donald E. Knuth. **Optimum binary search trees.** Acta Informatica 1, 1971.
